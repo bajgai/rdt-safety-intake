@@ -1,0 +1,144 @@
+{
+  "_comment": "SINGLE SOURCE OF TRUTH for the RDT (Bethany Housing) Safety Intake pilot. Forked from the Carewest pilot 2026-06-17. The GitHub Pages form (docs/index.html) and the Power Automate HTTP flow (flow/) must both conform to this. RDT is a separate endpoint: its own GitHub Pages form, its own HTTP flow, and its own SharePoint register 'RDT Hazard Reports' (kept apart from the Carewest register). Choice-column strings must be byte-for-byte from the LIVE RDT list once created. Mismatches = silent misrouting or data loss. Routing: every RDT report goes to Niranjan (To) + Henry Li (Cc); the responsible Bethany building manager's NAME is shown in the email body only (no external email).",
+  "infra": {
+    "tenant": "b1519f0f-2dbf-4e21-bf34-a686ce97588a",
+    "devEnv": "c67b47bb-593f-e85f-8afb-a541c31aba17",
+    "devEnvDisplayName": "PowerPagesDeveloper-052126-141619",
+    "sharepointSiteUrl": "https://aramark365-my.sharepoint.com/personal/bajgai-niranjan_aramark_ca",
+    "listGuid": "__RDT_LIST_GUID__",
+    "listName": "RDT Hazard Reports",
+    "pagesUrl": "https://bajgai.github.io/rdt-safety-intake/",
+    "shortUrl": "https://bajgai.cloud/rdt"
+  },
+  "sites_exact": [
+    "First Assembly Manor", "Glenmore Manor", "Menno Court", "Menno Gardens",
+    "Lion's Village", "Bethany Village", "Luther Place", "Foothills Manor",
+    "Sharon Manor", "Rose Manor", "Sundance on Green"
+  ],
+  "site_routing": {
+    "First Assembly Manor": {"code": "first-assembly-manor", "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Michelle Graefer"},
+    "Glenmore Manor":       {"code": "glenmore-manor",       "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Michelle Graefer"},
+    "Menno Court":          {"code": "menno-court",          "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Michelle Graefer"},
+    "Menno Gardens":        {"code": "menno-gardens",        "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Michelle Graefer"},
+    "Lion's Village":       {"code": "lions-village",        "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Rhea Martin"},
+    "Bethany Village":      {"code": "bethany-village",      "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Angela Taylor"},
+    "Luther Place":         {"code": "luther-place",         "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Angela Taylor"},
+    "Foothills Manor":      {"code": "foothills-manor",      "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Angela Taylor"},
+    "Sharon Manor":         {"code": "sharon-manor",         "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Angela Taylor"},
+    "Rose Manor":           {"code": "rose-manor",           "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Angela Taylor"},
+    "Sundance on Green":    {"code": "sundance-on-green",    "manager": "bajgai-niranjan@aramark.ca", "bethanyManager": "Samantha Cameron"}
+  },
+  "report_types_exact": ["Hazard", "Incident", "Maintenance", "Feedback", "Chemical/Product Issue", "Cleaning Quality Concern"],
+  "report_type_by_card": {
+    "hazard": "Hazard", "incident": "Incident", "maintenance": "Maintenance",
+    "feedback": "Feedback", "chemical": "Chemical/Product Issue", "cleaning": "Cleaning Quality Concern"
+  },
+  "email_subject_label": {
+    "Hazard": "New Hazard Report", "Incident": "New Incident Report",
+    "Maintenance": "New Maintenance Report", "Feedback": "New Feedback",
+    "Chemical/Product Issue": "New Chemical/Product Issue",
+    "Cleaning Quality Concern": "New Cleaning Quality Concern"
+  },
+  "cc_rules": {
+    "_comment": "RDT: route every report to Niranjan (To) + Henry Li (Cc), regardless of type or building.",
+    "_all": "li-wenyuan@aramark.ca",
+    "_default": "li-wenyuan@aramark.ca"
+  },
+  "constants": {
+    "generalManagerEmail": "li-wenyuan@aramark.ca",
+    "operationsVisibilityEmail": "bajgai-niranjan@aramark.ca",
+    "fallbackEmail": "bajgai-niranjan@aramark.ca",
+    "sourceMarker": "rdt-github-pages-pilot"
+  },
+  "choices": {
+    "hazardCategory_exact": ["Slip, trip, fall", "Ergonomics", "Electrical", "Chemical", "Housekeeping", "Other"],
+    "injuryFlag_exact": ["No", "Yes - tell supervisor now", "Not sure"],
+    "areaSafeNow_exact": ["Yes - I made it safe", "No - site manager help needed"],
+    "status_routed": "Sent to Site Manager",
+    "status_unrouted": "Routing Review Required"
+  },
+  "urgency_form_to_sp": {
+    "_comment": "Form uses the redesign 4-point scale; flow maps to the RDT SharePoint Urgency Choice column (1-5). '4 - Very high' is intentionally unused by the pilot.",
+    "Low": "1 - Low",
+    "Medium": "2 - Medium",
+    "High": "3 - High",
+    "Emergency": "5 - Emergency"
+  },
+  "columns": {
+    "_comment": "Logical field -> SharePoint internal column name on the RDT list. Defaults mirror the Carewest list (same display names => same internal names, including SharePoint's 32-char truncations). VERIFY/overwrite after the RDT list is created in Phase B by reading back the list columns; build_http_flow.py reads this map so a rename only needs a contract edit + regen.",
+    "title": "Title",
+    "reportType": "Report_x0020_Type",
+    "site": "Site",
+    "siteCode": "Site_x0020_Code",
+    "siteManagerEmail": "Site_x0020_Manager_x0020_Email",
+    "status": "Status",
+    "reporterName": "Reporter_x0020_Name",
+    "location": "Hazard_x0020_Area",
+    "hazardCategory": "Hazard_x0020_Category",
+    "description": "Description",
+    "evidenceProvided": "Evidence_x0020_Provided",
+    "urgency": "Urgency",
+    "areaSafeNow": "Area_x0020_Safe_x0020_Now",
+    "injuryFlag": "Injury_x002f_Illness_x0020_Flag",
+    "helpNeeded": "Help_x0020_Needed_x0020_Or_x0020",
+    "incidentDate": "Incident_x0020_Date",
+    "incidentTime": "Incident_x0020_Time",
+    "incidentType": "Incident_x0020_Type",
+    "bodyPart": "Body_x0020_Part_x0020_Injured",
+    "bodySide": "Body_x0020_Side",
+    "witnessPresent": "Witness_x0020_Present",
+    "witnessName": "Witness_x0020_Name",
+    "witnessContact": "Witness_x0020_Contact",
+    "productName": "Chemical_x002f_Product_x0020_Nam",
+    "issueType": "Issue_x0020_Type",
+    "concernType": "Concern_x0020_Type",
+    "repeatIssue": "Repeat_x0020_Issue",
+    "maintenanceUrgency": "Maintenance_x0020_Urgency",
+    "bethanyManager": "Bethany_x0020_Manager",
+    "formResponseId": "Form_x0020_Response_x0020_ID",
+    "submittedDateTime": "Submitted_x0020_Date_x002f_Time",
+    "generalManagerEmail": "General_x0020_Manager_x0020_Emai",
+    "operationsVisibility": "Operations_x0020_Visibility_x002"
+  },
+  "free_text_options": {
+    "_comment": "These map to SharePoint TEXT columns, so any string is valid; listed for form/email consistency only.",
+    "incidentType": ["Accident", "Near miss", "Property damage", "Injury", "Security / theft", "Other"],
+    "issueType_chemical": ["Leak / spill", "Unusual reaction or smell", "Damaged or broken container", "Wrong / unlabeled product", "Other"],
+    "concernType_cleaning": ["Floors / spills", "Trash overflowing", "Restroom supplies / sanitation", "Dust / surfaces", "Missing supplies", "Other"],
+    "bodyPart": ["Head", "Eye", "Face", "Shoulder", "Arm", "Elbow", "Wrist", "Hand", "Finger", "Back", "Chest", "Leg", "Knee", "Ankle", "Foot"],
+    "side": ["Left", "Right", "Middle / both"]
+  },
+  "payload_fields": {
+    "reportType":       {"required": true,  "applies": "all",          "target": "Report Type/Value (Choice)"},
+    "site":             {"required": true,  "applies": "all",          "target": "Site/Value (Choice) + drives Switch"},
+    "reporterName":     {"required": false, "applies": "all",          "target": "Reporter Name (Text)"},
+    "location":         {"required": true,  "applies": "non-feedback", "target": "Hazard Area (Text)"},
+    "description":      {"required": true,  "applies": "all",          "target": "Description (Note)"},
+    "urgency":          {"required": true,  "applies": "non-feedback", "target": "Urgency/Value (Choice, via urgency_form_to_sp)"},
+    "areaSafeNow":      {"required": true,  "applies": "hazard,incident,chemical,cleaning", "target": "Area Safe Now/Value (Choice)"},
+    "evidenceAvailable":{"required": true,  "applies": "non-feedback", "target": "Evidence Provided (Boolean = equals 'Yes')"},
+    "injuryFlag":       {"required": true,  "applies": "hazard,incident", "target": "Injury/Illness Flag/Value (Choice)"},
+    "helpNeeded":       {"required": false, "applies": "non-feedback", "target": "Help Needed Or Anything Else (Note)"},
+    "hazardCategory":   {"required": true,  "applies": "hazard",       "target": "Hazard Category/Value (Choice)"},
+    "incidentDateTime": {"required": true,  "applies": "incident",     "target": "Incident Date (DateTime) + Incident Time (Text)"},
+    "incidentType":     {"required": true,  "applies": "incident",     "target": "Incident Type (Text)"},
+    "bodyPart":         {"required": false, "applies": "incident (gated injured=Yes/Not sure)", "target": "Body Part Injured (Text)"},
+    "side":             {"required": false, "applies": "incident (gated)", "target": "Body Side (Text)"},
+    "witnessPresent":   {"required": true,  "applies": "incident",     "target": "Witness Present (Text)"},
+    "witnessName":      {"required": false, "applies": "incident (gated witnesses=Yes)", "target": "Witness Name (Text)"},
+    "witnessContact":   {"required": false, "applies": "incident (gated)", "target": "Witness Contact (Text)"},
+    "productName":      {"required": false, "applies": "chemical",     "target": "Chemical/Product Name (Text)"},
+    "issueType":        {"required": true,  "applies": "chemical",     "target": "Issue Type (Text)"},
+    "concernType":      {"required": true,  "applies": "cleaning",     "target": "Concern Type (Text)"},
+    "repeatIssue":      {"required": true,  "applies": "cleaning",     "target": "Repeat Issue (Boolean = equals 'Yes')"},
+    "feedbackSuggestion":{"required": false,"applies": "feedback",     "target": "Help Needed Or Anything Else (Note) [feedback reuse]"},
+    "honeypot":         {"required": false, "applies": "all",          "target": "spam guard - must be empty"},
+    "intakeKey":        {"required": true,  "applies": "all",          "target": "shared-secret guard - must equal flow's expected key"},
+    "submissionId":     {"required": false, "applies": "all",          "target": "Form Response ID = concat('web-', submissionId) - idempotency key, reused on retry"}
+  },
+  "cors": {
+    "_comment": "Page POSTs Content-Type:text/plain (a CORS simple request) so NO preflight is sent. The shared secret rides in the JSON body (intakeKey), NOT a custom header, precisely so it stays a simple request. Flow Response action returns Access-Control-Allow-Origin:* so the page can read back reportId.",
+    "requestContentType": "text/plain",
+    "responseHeaders": {"Access-Control-Allow-Origin": "*", "Content-Type": "application/json"}
+  }
+}
